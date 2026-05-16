@@ -1,7 +1,7 @@
 # eda.py
 
 import matplotlib.pyplot as plt
-import pandas
+import pandas as pd
 
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -96,3 +96,7 @@ def plot_heatmap(df: pd.DataFrame):
     plt.figure(figsize=(15, 7))
     sns.heatmap(corr_df[new_col_list].corr(), annot=True, vmin=-1, vmax=1, fmt=".2f", cmap="Spectral")
     plt.show()
+
+
+def show_min_boxplot():
+    pass

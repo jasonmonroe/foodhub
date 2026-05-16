@@ -1,7 +1,5 @@
 # config.py
 
-import config
-
 # Define constants
 SOURCE_FILE = 'data/source_data.csv'
 

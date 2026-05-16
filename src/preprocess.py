@@ -1,11 +1,7 @@
 # preprocess.py
 
 import pandas as pd
-import config
+from config import SOURCE_FILE
 
 def load_data():
-    return pd.read_csv(config.SOURCE_FILE)
-
-
-def clean_data(df:pd.DataFrame):
-
+    return pd.read_csv(SOURCE_FILE)
