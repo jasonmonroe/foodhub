@@ -384,26 +384,8 @@ def run_main_pipeline():
         'Rating'
     )
 
-    """
-    plt.figure(figsize=(10, 5))
-    sns.scatterplot(x='cost_of_the_order', y='rating', data=df)
-    plt.title('Cost vs Rating')
-    plt.xlabel('Cost')
-    plt.ylabel('Rating')
-    plt.show()
-    """
 
-    # Pairwise Relationships
-    """
-    df_pairplot = df.copy()
-    for col in RELATIVE_COLUMNS:
-        if col in df_pairplot.columns:
-            df_pairplot[col] = pd.to_numeric(df_pairplot[col], errors='coerce')
-
-
-    show_pairplot(df_pairplot.reset_index(), RELATIVE_COLUMNS, hue_var='day_of_the_week')
-    """
-
+    # Display pair plot
     df_pairplot = df.copy()
     for col in RELATIVE_COLUMNS:
         if col in df_pairplot.columns:

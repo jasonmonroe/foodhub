@@ -110,26 +110,29 @@ def plot_heatmap(df: pd.DataFrame):
 
 
 def show_pairplot(df: pd.DataFrame, columns_to_plot: list, hue_var: str):
-    # Create a clean mapping dictionary for the numeric axes
+    # Create a clean mapping dictionary for the columns
     rename_dict = {col: col.replace('_', ' ').title() for col in columns_to_plot}
-    hue_var_str = hue_var.replace('_', ' ').title()
-    rename_dict[hue_var] = hue_var_str
+
+    # Capitalize the hue column string for the visual legend title
+    hue_var_title = hue_var.replace('_', ' ').title()
+    rename_dict[hue_var] = hue_var_title
 
     # Slice the numeric columns out AND explicitly include the hue column
     columns_with_hue = columns_to_plot + [hue_var]
     temp_df = df[columns_with_hue].copy()
 
-    # Rename the numeric columns inside our temporary dataframe
+    # Rename ALL columns inside our temporary dataframe to Title Case
     temp_df = temp_df.rename(columns=rename_dict)
 
-    # Remove unneeded plot variable
-    rename_dict.pop(hue_var_str, None)
+    # Now that renaming is done, pop the original raw key ('day_of_the_week')
+    rename_dict.pop(hue_var, None)
+    # ---------------------------------------------
 
-    # Generate the plot
+    # Generate the plot safely
     sns.pairplot(
         temp_df,
-        vars=list(rename_dict.values()), # Tells Seaborn to ONLY plot the numeric metrics
-        hue=hue_var_str,           # Keeps the original column name for grouping
+        vars=list(rename_dict.values()), # Now it ONLY contains the clean numeric column strings!
+        hue=hue_var_title,              # Still uses the clean text category for coloring
         diag_kind='kde',
         corner=True,
         palette='muted',
