@@ -4,9 +4,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from src.config import RELATIVE_COLUMNS
-
-
 def desc_data(df:pd.DataFrame):
     print("\n# --- Description of Source Data --- #\n")
     print("\nFirst 5 Rows")
@@ -34,7 +31,7 @@ def desc_data(df:pd.DataFrame):
 
 
 def show_barplot(df: pd.DateFrame, title:str, x_var: str, y_var:str, xlabel:str, ylabel:str):
-    plt.figure(num="{title}", figsize=(10, 5))
+    plt.figure(num=f"{title}", figsize=(10, 5))
     sns.barplot(x=x_var, y=y_var, data=df) # Map x to customer ID and y to count
     plt.title(title)
     plt.xlabel(xlabel)
