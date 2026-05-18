@@ -1,5 +1,7 @@
 # main.py
 
+import sys
+
 # import numpy as np
 import pandas as pd
 
@@ -8,13 +10,20 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 # local libraries
-from src.preprocess import load_data
+from src.eda import (show_countplot,
+                     show_histplot,
+                     show_scatterplot,
+                     show_boxplot,
+                     plot_heatmap,
+                     desc_data, show_mini_boxplot, show_barplot)
 
 from src.config import RELATIVE_COLUMNS
-from src.eda import show_plotchart, show_countplot, show_histplot, show_scatterplot, show_boxplot, plot_heatmap, \
-    desc_data
-import config
+from src.preprocess import load_data
+from src.util import compute_rev
 
+"""
+Main pipeline to run FoodHub script.
+"""
 def run_main_pipeline():
 
     """### Understanding the structure of the data"""
@@ -53,22 +62,19 @@ def run_main_pipeline():
     # Checking for missing values in the data
     # Write your code here
     #print('There are missing ratings from the data as customers do not always give a rating.  We will treat the missing data by selecting columns that\'s assign "Not given" and assigning "NaN" to it.  Then re-calculate the ratings.')
-
+    
+    # 1. First, identify how many are "Not given"
+    missing_ratings_count = (df['rating'] == 'Not given').sum()
+    
+    # 2. Convert to numeric (coercing 'Not given' to NaN)
     df['rating'] = pd.to_numeric(df['rating'], errors='coerce')
-    ratings = df['rating']
 
-    print("\nLets see the number of missing values per each column:")
-    missing_values = df.isnull().sum()
-    print(missing_values)
+    print(f"\nMissing values identified: {missing_ratings_count} 'Not given' ratings.")
 
-    # Treat missing values
-    df['rating'].fillna(df['rating'].mean(), inplace=True)
-    df['rating'].fillna(df['rating'].median(), inplace=True)
+    # 3. Treat missing values by filling with median
+    df['rating'] = df['rating'].fillna(df['rating'].median())
 
-    print("\nAfter filling in the missing values lets see the percentage of missing values per each column:")
-    print(df.isnull().sum())
-
-    print('Every column should display 0.')
+    print("Missing values successfully imputed with median.")
 
     """### **Question 4:** Check the statistical summary of the data. What is the minimum, average, and maximum time it takes for food to be prepared once an order is placed? [2 marks]"""
 
@@ -86,14 +92,14 @@ def run_main_pipeline():
     """### **Question 5:** How many orders are not rated?  """
 
     # Write the code here
-    missing_ratings = df['rating'].isnull().sum()
-    print(f'There are {missing_ratings} orders that have a rating of "Not given".')
+    print(f'There were {missing_ratings_count} orders that had a rating of "Not given" (now imputed).')
 
     """### Exploratory Data Analysis (EDA)
     
     ### Univariate Analysis
     
-    ### **Question 6:** Explore all the variables and provide observations on their distributions. (Generally, histograms, boxplots, countplots, etc. are used for univariate exploration.)
+    ### **Question 6:** Explore all the variables and provide observations on their distributions. (Generally, 
+    histograms, boxplots, countplots, etc. are used for univariate exploration.)
     
     #### Order ID
     """
@@ -128,8 +134,8 @@ def run_main_pipeline():
 
     show_countplot(
         df_top_10_restaurants,
-        'restaurant_name',
         'Count of Orders per Restaurant',
+        'restaurant_name',
         'Restaurant Name',
         'Count'
     )
@@ -155,8 +161,8 @@ def run_main_pipeline():
 
     show_countplot(
         df,
-        'cuisine_type',
         'Cost of the Order by Cuisine Type',
+        'cuisine_type',
         'Cuisine Type',
         'Count'
     )
@@ -171,27 +177,60 @@ def run_main_pipeline():
     plt.show()
     """
 
+
+    # Create basic info graphs of customer order data
+    show_countplot(
+        df,
+        'Number of orders by cuisine',
+        'cuisine_type',
+        'Cuisine Type',
+        'Count'
+    )
+
+    """
     plt.figure(figsize = (15,5))
     sns.countplot(data = df, x = 'cuisine_type') ## Create a countplot for cuisine type.
+    """
+
 
     """#### Cost of the order"""
+    show_countplot(
+        df,
+        'Customer Order Costs',
+        'cost_of_the_order',
+        'Cost',
+        'Count'
+    )
+
+    """
     sns.histplot(data=df,x='cost_of_the_order') ## Histogram for the cost of order
     plt.show()
+    """
 
+    show_mini_boxplot(
+        df,
+        'Cost of the Order by Cuisine Type',
+        'cuisine_type',
+        'cost_of_the_order'
+    )
+
+    """
     sns.boxplot(data=df,x='cost_of_the_order') ## Boxplot for the cost of order
     plt.show()
+    """
+
 
     """#### Day of the week"""
 
     # # Check the unique values
-    df['day_of_the_week'].nunique() ## Complete the code to check unique values for the 'day_of_the_week' column
+    unique_days_of_week = df['day_of_the_week'].nunique() ## Complete the code to check unique values for the 'day_of_the_week' column
 
     # Day of the week as a countplot.
 
     show_countplot(
         df,
-        'day_of_the_week',
         'Count of Orders by Day of the Week',
+        'day_of_the_week',
         'Day of the Week',
         'Count'
     )
@@ -210,12 +249,13 @@ def run_main_pipeline():
     """#### Rating"""
 
     # Check the unique values
-    df['rating'].nunique() ## Complete the code to check unique values for the 'rating' column
+    unique_ratings = df['rating'].nunique() ## Complete the code to check unique values for the 'rating' column
 
     # Rating as a histogram.
     show_histplot(
-        df,
+        df['rating'],
         'Distribution of Ratings',
+        #'rating',
         'Rating',
         'Frequency'
     )
@@ -274,8 +314,10 @@ def run_main_pipeline():
     # Top 5 restaurants by orders received
     top_5_restaurants = df['restaurant_name'].value_counts().head(5)
     print('Top 5 restaurants by orders received:')
+
     for restaurant, count in top_5_restaurants.items():
         print(f'Restaurant: {restaurant} has {count} orders.')
+
 
     """### **Question 8:** Which is the most popular cuisine on weekends?"""
 
@@ -283,8 +325,8 @@ def run_main_pipeline():
     most_popular_cuisine_weekend = df[df['day_of_the_week'] == 'Weekend']['cuisine_type'].value_counts().idxmax()
     print(f'The most popular cuisine on weekends is {most_popular_cuisine_weekend}.')
 
+
     """### **Question 9:** What percentage of the orders cost more than 20 dollars?
-    
     """
 
     # Get orders that cost above 20 dollars
@@ -299,22 +341,24 @@ def run_main_pipeline():
 
     print("Percentage of orders above 20 dollars:", round(percentage, 2), '%')
 
+
     """### **Question 10:** What is the mean order delivery time?  """
 
     # Get the mean delivery time
     # Calculate the mean order delivery time
     mean_delivery_time = df['delivery_time'].mean()
 
-    # Convert mean delivery time to minutes and seconds to be human readable.
+    # Convert mean delivery time to minutes and seconds to be human-readable.
     mins = int(mean_delivery_time)
     secs = int((mean_delivery_time - mins) * 60)
 
     print(f'The mean order delivery time is {mins} minutes {secs} seconds.')
 
+
     """### **Question 11:** The company has decided to give 20% discount vouchers to the top 5 most frequent customers. Find the IDs of these customers and the number of orders they placed. [1 mark]"""
 
     # Get the counts of  each customer_id
-    # Write the appropriate column name to get the top 5 cmost frequent customers
+    # Write the appropriate column name to get the top 5 most frequent customers
     # Get top 3 most frequent customer_id by order_count
     top_3_customers = df['customer_id'].value_counts().head(3)
 
@@ -330,8 +374,6 @@ def run_main_pipeline():
     """
 
     # Relevant columns
-    #columns = ['cost_of_the_order', 'food_preparation_time', 'delivery_time', 'rating']
-
     # Correlation scatterplot
     show_scatterplot(
         df,
@@ -395,17 +437,28 @@ def run_main_pipeline():
     """
 
     # Customer and the number of orders
-    df_data =  df['customer_id'].value_counts().head(5).reset_index() # Convert Series to DataFrame
+    df_data = df['customer_id'].value_counts().head(5).reset_index() # Convert Series to DataFrame
     df_data.columns = ['index', 'number_of_orders'] # Rename columns
-    plt.figure(figsize=(10, 5))
 
     # Use sns.barplot to map customer ID to number of orders
-    sns.barplot(x='index', y='number_of_orders', data=df_data) # Map x to customer ID and y to count
+    show_barplot(
+        df,
+        'Number of Customer Orders',
+        'index',
+        'number_of_orders',
+        'Customer ID',
+        'Number of Orders'
+    )
+
+    """
+    plt.figure(num="Customer and order count", figsize=(10, 5))
+    sns.barplot(num=f"Barplot Number of Customer Orders", x='index', y='number_of_orders', data=df_data) # Map x to customer ID and y to count
     plt.title('Customer ID vs Number of Orders')
     plt.xlabel('Customer ID')
     plt.ylabel('Number of Orders') # Update y-axis label
     plt.xticks(rotation=45)
     plt.show()
+    """
 
     # Box Plot - compare distribution of cost across different cuisine_type categories
 
@@ -431,25 +484,52 @@ def run_main_pipeline():
     """#### Cuisine vs Cost of the order"""
 
     # Relationship between cost of the order and cuisine type
+    show_mini_boxplot(
+        df,
+        'Cost Distribution by Cuisine Type',
+        'cuisine_type',
+        'cost_of_the_order'
+    )
+
+    """
     plt.figure(figsize=(15,7))
     sns.boxplot(x="cuisine_type", y="cost_of_the_order", data=df, palette='PuBu', hue="cuisine_type")
     plt.xticks(rotation = 60)
     plt.show()
+    """
 
     """#### Cuisine vs Food Preparation time"""
 
     # Relationship between food preparation time and cuisine type
+    show_mini_boxplot(
+        df,
+        'Food Preparation Time by Cuisine Type',
+        'cuisine_type',
+        'food_preparation_time'
+    )
+
+    """
     plt.figure(figsize=(15,7))
     sns.boxplot(x='cuisine_type', y='food_preparation_time', data=df)  ## Complete the code to visualize the relationship between food preparation time and cuisine type using boxplot
     plt.xticks(rotation = 60)
     plt.show()
+    """
 
     """#### Day of the Week vs Delivery time"""
 
     # Relationship between day of the week and delivery time
+    show_mini_boxplot(
+        df,
+        'Delivery Time by Day of the Week',
+        'day_of_the_week',
+        'delivery_time'
+    )
+
+    """
     plt.figure(figsize=(15,7))
     sns.boxplot(x='day_of_the_week', y='delivery_time', data=df)  ## Complete the code to visualize the relationship between day of the week and delivery time using boxplot
     plt.show()
+    """
 
     """#### Run the below code and write your observations on the revenue generated by the restaurants."""
     df.groupby(['restaurant_name'])['cost_of_the_order'].sum().sort_values(ascending = False).head(14)
@@ -457,24 +537,48 @@ def run_main_pipeline():
     """#### Rating vs Delivery time"""
 
     # Relationship between rating and delivery time
+    show_mini_boxplot(
+        df,
+        'Delivery Time by Rating',
+        'rating',
+        'delivery_time'
+    )
+    """
     plt.figure(figsize=(15, 7))
     sns.pointplot(x = 'rating', y = 'delivery_time', data = df)
     plt.show()
+    """
 
     """#### Rating vs Food preparation time"""
 
     # Relationship between rating and food preparation time
+
+    show_mini_boxplot(
+        df,
+        'Food Preparation Time by Rating',
+        'rating',
+        'food_preparation_time'
+    )
+    """
     plt.figure(figsize=(15, 7))
     sns.boxplot(data=df, x='rating', y='food_preparation_time')
     plt.show()
+    """
 
     """#### Rating vs Cost of the order"""
 
     # Relationship between rating and cost of the order
+    show_mini_boxplot(
+        df,
+        'Cost of the order by Rating',
+        'rating',
+        'cost_of_the_order'
+    )
+    """
     plt.figure(figsize=(15, 7))
     sns.boxplot(data=df, x='rating', y='cost_of_the_order')
     plt.show()
-
+    """
     """#### Correlation among variables"""
 
     # Plot the heatmap
@@ -497,7 +601,12 @@ def run_main_pipeline():
 
     #del corr_df, new_col_list
 
-    """### **Question 13:** The company wants to provide a promotional offer in the advertisement of the restaurants. The condition to get the offer is that the restaurants must have a rating count of more than 50 and the average rating should be greater than 4. Find the restaurants fulfilling the criteria to get the promotional offer. [3 marks]"""
+    """
+    ### **Question 13:** The company wants to provide a promotional offer in the advertisement of the restaurants. 
+    The condition to get the offer is that the restaurants must have a rating count of more than 50 and the average
+    rating should be greater than 4. Find the restaurants fulfilling the criteria to get the promotional offer. 
+    [3 marks]
+    """
 
     # Filter the rated restaurants
     df_rated = df[df['rating'] != 'Not given'].copy()
@@ -525,19 +634,10 @@ def run_main_pipeline():
 
     """### **Question 14:** The company charges the restaurant 25% on the orders having cost greater than 20 dollars and 15% on the orders having cost greater than 5 dollars. Find the net revenue generated by the company across all orders."""
 
-    #function to determine the revenue
-    def compute_rev(x: float) -> float:
-        if x > 20:
-            return x*0.25
-        elif x > 5:
-            return x*0.15
-        else:
-            return x*0
-
     # apply this to all orders
     df['revenue'] = df['cost_of_the_order'].apply(compute_rev)
 
-    df.head()
+    print(df.head())
 
     # get the total revenue and print it
     total_rev = df['revenue'].sum() ## Write the appropriate function to get the total revenue
@@ -547,7 +647,7 @@ def run_main_pipeline():
     """### **Question 15:** The company wants to analyze the total time required to deliver the food. What percentage of orders take more than 60 minutes to get delivered from the time the order is placed? (The food has to be prepared and then delivered.)
     """
 
-    df.head()
+    print(df.head())
 
     # What % of orders take more than an hour to get delivered from the time the order is placed?
     # Calculate the Total Time for Delivery:
@@ -561,12 +661,12 @@ def run_main_pipeline():
 
     print(f'The percentage of orders that take more than an hour to get delivered is {orders_pct_longer_than_1_hr:.2f}%.')
 
+
     """### **Question 16:** The company wants to analyze the delivery time of the orders on weekdays and weekends. How does the mean delivery time vary during weekdays and weekends?"""
 
     # Get the mean delivery time on weekdays and print it
-    print('The mean delivery time on weekdays is around',
-          round(df[df['day_of_the_week'] == 'Weekday']['delivery_time'].mean()),
-          'minutes')
+    mean_delivery_time = round(df[df['day_of_the_week'] == 'Weekday']['delivery_time'].mean())
+    print(f'The mean delivery time on weekdays is around {mean_delivery_time} minutes.')
 
     # Write the code below to get the mean delivery time on weekends and print it
     # Get the avg delivery_time when days_of_the_week=Weekday
@@ -585,4 +685,13 @@ def run_main_pipeline():
 
 
 if __name__ == '__main__':
-    run_main_pipeline()
+    try:
+        run_main_pipeline()
+    except KeyboardInterrupt:
+        print("\nProcess interuppted by user.  Exiting...")
+        sys.exit(0)
+    except Exception as e:
+        print(f"\nAn unexpected error occured: {e}")
+        sys.exit(1)
+
+# --- End of Program --- #

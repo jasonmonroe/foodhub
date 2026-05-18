@@ -1,62 +1,67 @@
 # eda.py
 
-import matplotlib.pyplot as plt
 import pandas as pd
-
 import matplotlib.pyplot as plt
 import seaborn as sns
 
 def desc_data(df:pd.DataFrame):
+    print("\n# --- Description of Source Data --- #\n")
+    print("\nFirst 5 Rows")
+    print(df.head())
 
-    print("\n--- First 5 Rows Markdown Version ---")
-    print(df.head().to_markdown(index=False))
+    print("\n[Question 1: How many rows and columns are present in the data?]")
+    print(f"Rows: {df.shape[0]}, Columns: {df.shape[1]}")
+    
+    print("\n[Question 2: What are the datatypes of the different columns?]")
+    print(df.info())
 
-    # Returns the first 5 rows
-    df.head()
+    print("\n--- Summary Statistics (Key Metrics) ---")
+    avg_cost = df['cost_of_the_order'].mean()
+    avg_prep = df['food_preparation_time'].mean()
+    print(f"Average Order Cost: ${round(avg_cost, 2)}")
+    print(f"Average Prep Time: {round(avg_prep, 1)} minutes")
 
-    """### **Question 1:** How many rows and columns are present in the data?  """
-
-    # Check the shape of the dataset
-    df.shape ## Fill in the blank
-
-    """### **Question 2:** What are the datatypes of the different columns in the dataset?"""
-
-    df.info()
-
-    # Write your code here to view the first 5 rows
-    df.head()
-
-    df.dtypes
-
-    """### **Question 3:** Are there any missing values in the data? If yes, treat them using an appropriate method.  """
-
-    # Checking for missing values in the data
-    # Write your code here
-    print('There are missing ratings from the data as customers do not always give a rating.  We will treat the missing data by selecting columns that\'s assign "Not given" and assigning "NaN" to it.  Then re-calculate the ratings.')
+    print("\n[Question 3: Are there any missing values in the data?]")
+    missing_values = df.isnull().sum().sum()
+    print(f"Total null values found: {missing_values}")
+    
+    if 'rating' in df.columns:
+        not_given_count = (df['rating'] == 'Not given').sum()
+        print(f"Records with 'Not given' rating: {not_given_count}")
 
 
-def show_countplot(df: pd.DataFrame, x_var: str,  title:str, xlabel:str, ylabel:str):
-    # Plot using countplot
-    plt.figure(figsize=(20, 10))
-    sns.countplot(x=x_var, data=df)
+def show_barplot(df: pd.DateFrame, title:str, x_var: str, y_var:str, xlabel:str, ylabel:str):
+    plt.figure(num="{title}", figsize=(10, 5))
+    sns.barplot(x=x_var, y=y_var, data=df) # Map x to customer ID and y to count
+    plt.title(title)
+    plt.xlabel(xlabel)
+    plt.ylabel(ylabel) # Update y-axis label
+    plt.xticks(rotation=45)
+    plt.show()
+
+
+def show_boxplot(df: pd.DataFrame, title:str, x_var: str, y_var:str, xlabel:str, ylabel:str):
+    plt.figure(num=f"Boxplot: {title}", figsize=(10, 5))
+    sns.boxplot(x=x_var, y=y_var, data=df)
     plt.title(title)
     plt.xlabel(xlabel)
     plt.ylabel(ylabel)
     plt.xticks(rotation=45)
     plt.show()
 
+def show_countplot(df: pd.DataFrame, title:str, x_var: str, xlabel:str, ylabel:str):
+    plt.figure(num=f"Countplot: {title}", figsize=(20, 10))
+    sns.countplot(x=x_var, data=df)
+    plt.title(title, fontsize=15)
+    plt.xlabel(xlabel)
+    plt.ylabel(ylabel)
+    plt.xticks(rotation=45)
+    plt.show()
 
 
-def show_plotchart(title:string, xlabel:string, ylabel:string):
-    pass
-
-
-
-
-def show_histplot(df: pd.DataFrame, title:string, xlabel:string, ylabel:string):
-    # Histogram for the cost of order
-    # Rating as a histogram.
-    plt.figure(figsize=(12, 6))
+def show_histplot(df: pd.DataFrame, title:str, xlabel:str, ylabel:str):
+    # Note: Generally better to pass the column name to sns.histplot
+    plt.figure(num=f"Histogram: {title}", figsize=(12, 6))
     sns.histplot(df, bins=20, kde=True)
     plt.title(title)
     plt.xlabel(xlabel)
@@ -65,8 +70,8 @@ def show_histplot(df: pd.DataFrame, title:string, xlabel:string, ylabel:string):
     plt.show()
 
 
-def show_scatterplot(df: pd.DataFrame, title:str, x_var:str, y_var: str,  xlabel:string, ylabel:string):
-    plt.figure(figsize=(10, 5))
+def show_scatterplot(df: pd.DataFrame, title:str, x_var:str, y_var: str,  xlabel:str, ylabel:str):
+    plt.figure(num=f"Scatterplot: {title}", figsize=(10, 5))
     sns.scatterplot(x=x_var, y=y_var, data=df)
     plt.title(title)
     plt.xlabel(xlabel)
@@ -74,29 +79,24 @@ def show_scatterplot(df: pd.DataFrame, title:str, x_var:str, y_var: str,  xlabel
     plt.show()
 
 
-def show_boxplot(df: pd.DataFrame, title:string, x_var: str, y_var: str, xlabel:string, ylabel:string):
-    plt.figure(figsize=(10, 5))
-    sns.boxplot(x=x_var, y=y_var, data=df)
-    plt.title(title)
-    plt.xlabel(xlabel)
-    plt.ylabel(ylabel)
-    plt.xticks(rotation=45)
+
+
+
+def show_mini_boxplot(df: pd.DataFrame, title:str, x_var: str, y_var: str):
+    plt.figure(num=f"{title}", figsize=(15,7))
+    sns.boxplot(x=x_var, y=y_var, data=df, palette='PuBu', hue=x_var)
+    plt.xticks(rotation = 60)
     plt.show()
+
 
 def plot_heatmap(df: pd.DataFrame):
     col_list = ['cost_of_the_order', 'food_preparation_time', 'delivery_time']
-    new_col_list = []
-    corr_df = df.copy()
-
-    for col in col_list:
-        new_col_name = col.capitalize().replace('_', ' ')
-        new_col_list.append(new_col_name)
-        corr_df[new_col_name] = corr_df[col]
-
-    plt.figure(figsize=(15, 7))
-    sns.heatmap(corr_df[new_col_list].corr(), annot=True, vmin=-1, vmax=1, fmt=".2f", cmap="Spectral")
+    
+    # Create a mapping for cleaner labels
+    rename_map = {col: col.replace('_', ' ').title() for col in col_list}
+    corr_data = df[col_list].rename(columns=rename_map).corr()
+    
+    plt.figure(num="Correlation Heatmap", figsize=(15, 7))
+    sns.heatmap(corr_data, annot=True, vmin=-1, vmax=1, fmt=".2f", cmap="Spectral")
+    plt.title("Correlation Heatmap of Numerical Features")
     plt.show()
-
-
-def show_min_boxplot():
-    pass
