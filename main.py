@@ -13,20 +13,20 @@ from src.eda import (show_countplot,
 
 from src.config import RELATIVE_COLUMNS
 from src.preprocess import load_data
-from src.util import compute_rev
+from src.util import compute_rev, convert_mins
 
 """
 Main pipeline to run FoodHub script.
 """
 def run_main_pipeline():
 
-    """### Understanding the structure of the data"""
+    """Understanding the structure of the data"""
 
     df = load_data()
 
-    """### **Question 1:** How many rows and columns are present in the data?  """
-    """### **Question 2:** What are the datatypes of the different columns in the dataset?"""
-    """### **Question 3:** Are there any missing values in the data? If yes, treat them using an appropriate method.  """
+    """Question 1: How many rows and columns are present in the data?  """
+    """Question 2: What are the datatypes of the different columns in the dataset?"""
+    """Question 3: Are there any missing values in the data? If yes, treat them using an appropriate method.  """
     desc_data(df)
 
     # First, identify how many are "Not given"
@@ -43,7 +43,7 @@ def run_main_pipeline():
 
     print(f"\nMissing values identified: {missing_ratings_count} 'Not given' ratings.")
 
-    """### **Question 4:** Check the statistical summary of the data. What is the minimum, average, and maximum time it takes for food to be prepared once an order is placed? [2 marks]"""
+    """Question 4: Check the statistical summary of the data. What is the minimum, average, and maximum time it takes for food to be prepared once an order is placed? [2 marks]"""
 
     # Get the summary statistics of the numerical data
 
@@ -56,18 +56,18 @@ def run_main_pipeline():
     print(f'The average time of food preparation per order is {round(avg_time, 1)} minutes.')
     print(f'The maximum time of food preparation per order is {max_time} minutes.')
 
-    """### **Question 5:** How many orders are not rated?  """
+    """Question 5: How many orders are not rated?  """
 
     print(f'There were {missing_ratings_count} orders that had a rating of "Not given" (now imputed).')
 
-    """### Exploratory Data Analysis (EDA)
+    """Exploratory Data Analysis (EDA)
     
-    ### Univariate Analysis
+    Univariate Analysis
     
-    ### **Question 6:** Explore all the variables and provide observations on their distributions. (Generally, 
+    Question 6: Explore all the variables and provide observations on their distributions. (Generally, 
     histograms, boxplots, countplots, etc. are used for univariate exploration.)
     
-    #### Order ID
+    #Order ID
     """
 
     # Get the count of orders per restaurant
@@ -85,12 +85,12 @@ def run_main_pipeline():
     # check unique order ID
     df['order_id'].nunique()
 
-    """#### Customer ID"""
+    """#Customer ID"""
 
     # check unique customer ID
     df['customer_id'].nunique()  ## Complete the code to find out number of unique Customer ID
 
-    """#### Restaurant name"""
+    """#Restaurant name"""
 
     # check unique Restaurant Name
     df['restaurant_name'].nunique()  ## Complete the code to find out number of unique Restaurant Name
@@ -98,13 +98,13 @@ def run_main_pipeline():
     # --- Plot Charts ---
     show_countplot(
         df_top_10_restaurants,
-        'Order count per restaurant',
+        'Order Count per Restaurant',
         'restaurant_name',
         'Restaurant Name',
         'Count'
     )
 
-    """#### Cuisine type"""
+    """#Cuisine type"""
 
     # Check unique cuisine type
     df['cuisine_type'].nunique() ## Complete the code to find out  number of  unique cuisine type
@@ -112,13 +112,13 @@ def run_main_pipeline():
     # Cuisine Type with a countplot. Create basic info graphs of customer order data
     show_countplot(
         df,
-        'Number of Orders by Cuisine',
+        'Customer Order Count by Cuisine',
         'cuisine_type',
         'Cuisine Type',
         'Count'
     )
 
-    """#### Cost of the order"""
+    """#Cost of the order"""
     show_countplot(
         df,
         'Cost of Customer Orders',
@@ -134,14 +134,13 @@ def run_main_pipeline():
         'cost_of_the_order'
     )
 
-    """#### Day of the week"""
+    """#Day of the week"""
 
     # # Check the unique values
     unique_days_of_week = df['day_of_the_week'].nunique() ## Complete the code to check unique values for the 'day_of_the_week' column
     print('Unique days of the week:', unique_days_of_week)
 
     # Day of the week as a countplot.
-
     show_countplot(
         df,
         'Order Count by Day of the Week',
@@ -150,7 +149,7 @@ def run_main_pipeline():
         'Count'
     )
 
-    """#### Rating"""
+    """#Rating"""
 
     # Check the unique values
     unique_ratings = df['rating'].nunique() ## Complete the code to check unique values for the 'rating' column
@@ -165,7 +164,7 @@ def run_main_pipeline():
         'Frequency'
     )
 
-    """#### Food Preparation time"""
+    """#Food Preparation time"""
 
     show_histplot(
         df['food_preparation_time'],
@@ -174,7 +173,7 @@ def run_main_pipeline():
         'Frequency'
     )
 
-    """#### Delivery time"""
+    """#Delivery time"""
 
     show_histplot(
         df['delivery_time'],
@@ -184,7 +183,7 @@ def run_main_pipeline():
     )
 
     # Delivery Time
-    """### **Question 7:** Which are the top 5 restaurants in terms of the number of orders received?  """
+    """Question 7: Which are the top 5 restaurants in terms of the number of orders received?  """
 
     # Get top 5 restaurants with highest number of orders
 
@@ -196,15 +195,14 @@ def run_main_pipeline():
         print(f'Restaurant: {restaurant} has {count} orders.')
 
 
-    """### **Question 8:** Which is the most popular cuisine on weekends?"""
+    """Question 8: Which is the most popular cuisine on weekends?"""
 
     # Get the most popular cuisine by weekend
     most_popular_cuisine_weekend = df[df['day_of_the_week'] == 'Weekend']['cuisine_type'].value_counts().idxmax()
     print(f'The most popular cuisine on weekends is {most_popular_cuisine_weekend}.')
 
 
-    """### **Question 9:** What percentage of the orders cost more than 20 dollars?
-    """
+    """Question 9: What percentage of the orders cost more than 20 dollars?"""
 
     # Get orders that cost above 20 dollars
     # Write the appropriate column name to get the orders having cost above $20
@@ -218,8 +216,7 @@ def run_main_pipeline():
 
     print("Percentage of orders above 20 dollars:", round(percentage, 2), '%')
 
-
-    """### **Question 10:** What is the mean order delivery time?  """
+    """Question 10: What is the mean order delivery time?  """
 
     # Get the mean delivery time
     # Calculate the mean order delivery time
@@ -231,9 +228,9 @@ def run_main_pipeline():
 
     print(f'The mean order delivery time is {mins} minutes {secs} seconds.')
 
-    """### **Question 11:** The company has decided to give 20% discount vouchers to the top 5 most frequent customers. Find the IDs of these customers and the number of orders they placed. [1 mark]"""
+    """Question 11: The company has decided to give 20% discount vouchers to the top 5 most frequent customers. Find the IDs of these customers and the number of orders they placed. [1 mark]"""
 
-    # Get the counts of  each customer_id
+    # Get the counts of each customer_id
     # Write the appropriate column name to get the top 5 most frequent customers
     # Get top 3 most frequent customer_id by order_count
     top_3_customers = df['customer_id'].value_counts().head(3)
@@ -244,12 +241,14 @@ def run_main_pipeline():
     for customer_id, count in top_3_customers.items():
         print(f'Customer ID: {customer_id} has {count} orders.')
 
-    """### Multivariate Analysis
+    """Multivariate Analysis
     
-    ### **Question 12:** Perform a multivariate analysis to explore relationships between the important variables in the dataset. (It is a good idea to explore relations between numerical variables as well as relations between numerical and categorical variables) [10 marks]
+    
+    Question 12: Perform a multivariate analysis to explore relationships between the important variables in
+    the dataset. (It is a good idea to explore relations between numerical variables as well as relations between
+    numerical and categorical variables) [10 marks]
     """
 
-    # Relevant columns
     # Correlation scatterplot
     show_scatterplot(
         df,
@@ -267,7 +266,6 @@ def run_main_pipeline():
             df_pairplot[col] = pd.to_numeric(df_pairplot[col], errors='coerce')
 
     show_pairplot(df_pairplot.reset_index(), RELATIVE_COLUMNS, hue_var='day_of_the_week')
-
 
     # Food Preparation v delivery time
     show_scatterplot(
@@ -312,7 +310,7 @@ def run_main_pipeline():
         'Cost'
     )
 
-    """#### Cuisine vs Cost of the order"""
+    """#Cuisine vs Cost of the order"""
 
     # Relationship between cost of the order and cuisine type
     show_mini_boxplot(
@@ -322,7 +320,7 @@ def run_main_pipeline():
         'cost_of_the_order'
     )
 
-    """#### Cuisine vs Food Preparation time"""
+    """#Cuisine vs Food Preparation time"""
 
     # Relationship between food preparation time and cuisine type
     show_mini_boxplot(
@@ -332,7 +330,7 @@ def run_main_pipeline():
         'food_preparation_time'
     )
 
-    """#### Day of the Week vs Delivery time"""
+    """#Day of the Week vs Delivery time"""
 
     # Relationship between day of the week and delivery time
     show_mini_boxplot(
@@ -344,10 +342,10 @@ def run_main_pipeline():
 
     print('\nGathering observations...\n')
 
-    """#### Run the below code and write your observations on the revenue generated by the restaurants."""
+    """#Run the below code and write your observations on the revenue generated by the restaurants."""
     df.groupby(['restaurant_name'])['cost_of_the_order'].sum().sort_values(ascending = False).head(14)
 
-    """#### Rating vs Delivery time"""
+    """#Rating vs Delivery time"""
 
     # Relationship between rating and delivery time
     show_mini_boxplot(
@@ -357,7 +355,7 @@ def run_main_pipeline():
         'delivery_time'
     )
 
-    """#### Rating vs Food preparation time"""
+    """#Rating vs Food preparation time"""
 
     # Relationship between rating and food preparation time
 
@@ -368,7 +366,7 @@ def run_main_pipeline():
         'food_preparation_time'
     )
 
-    """#### Rating vs Cost of the order"""
+    """#Rating vs Cost of the order"""
 
     # Relationship between rating and cost of the order
     show_mini_boxplot(
@@ -378,26 +376,21 @@ def run_main_pipeline():
         'cost_of_the_order'
     )
 
-    """#### Correlation among variables"""
+    """#Correlation among variables"""
 
     # Plot the heatmap
     plot_heatmap(df)
 
-
     """
-    ### **Question 13:** The company wants to provide a promotional offer in the advertisement of the restaurants. 
+    Question 13: The company wants to provide a promotional offer in the advertisement of the restaurants. 
     The condition to get the offer is that the restaurants must have a rating count of more than 50 and the average
     rating should be greater than 4. Find the restaurants fulfilling the criteria to get the promotional offer. 
     [3 marks]
     """
 
     # Filter the rated restaurants
-    #median_rating = df['rating'].median()
-
     # If you want to strictly exclude imputed records:
-    #df_rated = df[df['rating'] != median_rating].copy()
     df_rated = df[df['rating_was_missing'] == False].copy()
-
 
     # Convert rating column from object to integer
     df_rated['rating'] = df_rated['rating'].astype('int')
@@ -420,7 +413,11 @@ def run_main_pipeline():
 
     print(df_avg_rating_greater_than_4)
 
-    """### **Question 14:** The company charges the restaurant 25% on the orders having cost greater than 20 dollars and 15% on the orders having cost greater than 5 dollars. Find the net revenue generated by the company across all orders."""
+    """
+    Question 14: The company charges the restaurant 25% on the orders having cost greater than 20 dollars 
+    and 15% on the orders having cost greater than 5 dollars. Find the net revenue generated by the company across all 
+    orders.
+    """
 
     # apply this to all orders
     df['revenue'] = df['cost_of_the_order'].apply(compute_rev)
@@ -432,7 +429,10 @@ def run_main_pipeline():
     print(f'\nThe net revenue is around', round(total_rev, 2), 'dollars')
     print(f'The net revenue generated by the FoodHub company across all orders is ${total_rev:.2f}.')
 
-    """### **Question 15:** The company wants to analyze the total time required to deliver the food. What percentage of orders take more than 60 minutes to get delivered from the time the order is placed? (The food has to be prepared and then delivered.)
+    """
+    Question 15: The company wants to analyze the total time required to deliver the food. What percentage of 
+    orders take more than 60 minutes to get delivered from the time the order is placed? (The food has to be prepared 
+    and then delivered.)
     """
 
     print(df.head())
@@ -450,7 +450,10 @@ def run_main_pipeline():
     print(f'\nThe percentage of orders that take more than an hour to get delivered is {orders_pct_longer_than_1_hr:.2f}%.')
 
     # --- Question 16
-    """### **Question 16:** The company wants to analyze the delivery time of the orders on weekdays and weekends. How does the mean delivery time vary during weekdays and weekends?"""
+    """
+    Question 16: The company wants to analyze the delivery time of the orders on weekdays and weekends. How 
+    does the mean delivery time vary during weekdays and weekends?
+    """
 
     # Get the mean delivery time on weekdays and print it
     mean_delivery_time = round(df[df['day_of_the_week'] == 'Weekday']['delivery_time'].mean())
@@ -467,9 +470,9 @@ def run_main_pipeline():
     diff = abs(average_rating_weekend - average_rating_weekday)
 
     # Display results.
-    print(f'The average delivery time when days_of_the_week=Weekday is {average_rating_weekday:.2f} minutes.')
-    print(f'The average delivery time when days_of_the_week=Weekend is {average_rating_weekend:.2f} minutes.')
-    print(f'The difference between the two is {diff:.2f} minutes.')
+    print(f'The average delivery time when for a week day is {convert_mins(average_rating_weekday)}.')
+    print(f'The average delivery time when for a weekend is {convert_mins(average_rating_weekend)}.')
+    print(f'The difference between the two is {diff:.2f} minutes.\n')
 
 
 if __name__ == '__main__':
