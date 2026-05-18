@@ -1,8 +1,11 @@
 # eda.py
-
 import pandas as pd
+
+# Import libraries for data visualization
 import matplotlib.pyplot as plt
 import seaborn as sns
+from pandas import Series
+
 
 def desc_data(df:pd.DataFrame):
     print("\n# --- Description of Source Data --- #\n")
@@ -30,7 +33,7 @@ def desc_data(df:pd.DataFrame):
         print(f"Records with 'Not given' rating: {not_given_count}")
 
 
-def show_barplot(df: pd.DateFrame, title:str, x_var: str, y_var:str, xlabel:str, ylabel:str):
+def show_barplot(df: pd.DataFrame, title:str, x_var: str, y_var:str, xlabel:str, ylabel:str):
     plt.figure(num=f"{title}", figsize=(10, 5))
     sns.barplot(x=x_var, y=y_var, data=df) # Map x to customer ID and y to count
     plt.title(title)
@@ -65,7 +68,7 @@ def show_countplot(df: pd.DataFrame, title:str, x_var: str, xlabel:str, ylabel:s
     plt.show()
 
 
-def show_histplot(df: pd.DataFrame, title:str, xlabel:str, ylabel:str):
+def show_histplot(df: Series, title:str, xlabel:str, ylabel:str):
     # Note: Generally better to pass the column name to sns.histplot
     plt.figure(num=f"Histogram: {title}", figsize=(12, 6))
     sns.histplot(df, bins=20, kde=True)

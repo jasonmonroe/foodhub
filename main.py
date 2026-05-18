@@ -3,10 +3,6 @@
 import sys
 import pandas as pd
 
-# Import libraries for data visualization
-import matplotlib.pyplot as plt
-import seaborn as sns
-
 # local libraries
 from src.eda import (show_countplot,
                      show_histplot,
@@ -39,12 +35,13 @@ def run_main_pipeline():
     # Convert to numeric (coercing 'Not given' to NaN)
     df['rating'] = pd.to_numeric(df['rating'], errors='coerce')
 
-    print(f"\nMissing values identified: {missing_ratings_count} 'Not given' ratings.")
+    # Create a boolean column tracking exactly where the faked data is going
+    df['rating_was_missing'] = df['rating'].isna()
 
-    # Treat missing values by filling with median
+    # Now safely fill with median
     df['rating'] = df['rating'].fillna(df['rating'].median())
 
-    print("Missing values successfully imputed with median.")
+    print(f"\nMissing values identified: {missing_ratings_count} 'Not given' ratings.")
 
     """### **Question 4:** Check the statistical summary of the data. What is the minimum, average, and maximum time it takes for food to be prepared once an order is placed? [2 marks]"""
 
@@ -55,13 +52,12 @@ def run_main_pipeline():
     avg_time = df['food_preparation_time'].mean()
     max_time = df['food_preparation_time'].max()
 
-    print(f'The minimum time of food_preperation per order is {min_time} minutes.')
-    print(f'The average time of food_preperation per order is {round(avg_time, 1)} minutes.')
-    print(f'The maximum time of food_preperation per order is {max_time} minutes.')
+    print(f'The minimum time of food preparation per order is {min_time} minutes.')
+    print(f'The average time of food preparation per order is {round(avg_time, 1)} minutes.')
+    print(f'The maximum time of food preparation per order is {max_time} minutes.')
 
     """### **Question 5:** How many orders are not rated?  """
 
-    # Write the code here
     print(f'There were {missing_ratings_count} orders that had a rating of "Not given" (now imputed).')
 
     """### Exploratory Data Analysis (EDA)
@@ -113,20 +109,10 @@ def run_main_pipeline():
     # Check unique cuisine type
     df['cuisine_type'].nunique() ## Complete the code to find out  number of  unique cuisine type
 
-    # Cuisine Type with a countplot.
-
+    # Cuisine Type with a countplot. Create basic info graphs of customer order data
     show_countplot(
         df,
-        'Customer Order count by Cuisine',
-        'cuisine_type',
-        'Cuisine Type',
-        'Count'
-    )
-
-    # Create basic info graphs of customer order data
-    show_countplot(
-        df,
-        'Number of orders by cuisine',
+        'Number of Orders by Cuisine',
         'cuisine_type',
         'Cuisine Type',
         'Count'
@@ -135,7 +121,7 @@ def run_main_pipeline():
     """#### Cost of the order"""
     show_countplot(
         df,
-        'Cost of customer orders',
+        'Cost of Customer Orders',
         'cost_of_the_order',
         'Cost',
         'Count'
@@ -143,7 +129,7 @@ def run_main_pipeline():
 
     show_mini_boxplot(
         df,
-        'Order costs by cuisine',
+        'Order Costs by Cuisine',
         'cuisine_type',
         'cost_of_the_order'
     )
@@ -158,7 +144,7 @@ def run_main_pipeline():
 
     show_countplot(
         df,
-        'Order count by day of the week',
+        'Order Count by Day of the Week',
         'day_of_the_week',
         'Day of the Week',
         'Count'
@@ -289,7 +275,7 @@ def run_main_pipeline():
         'Food Preparation Time vs Delivery Time',
         'food_preparation_time',
         'delivery_time',
-        '   Food Preparation Time',
+        'Food Preparation Time',
         'Delivery Time'
     )
 
@@ -406,7 +392,12 @@ def run_main_pipeline():
     """
 
     # Filter the rated restaurants
-    df_rated = df[df['rating'] != 'Not given'].copy()
+    #median_rating = df['rating'].median()
+
+    # If you want to strictly exclude imputed records:
+    #df_rated = df[df['rating'] != median_rating].copy()
+    df_rated = df[df['rating_was_missing'] == False].copy()
+
 
     # Convert rating column from object to integer
     df_rated['rating'] = df_rated['rating'].astype('int')
