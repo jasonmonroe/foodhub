@@ -4,6 +4,9 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+from src.config import RELATIVE_COLUMNS
+
+
 def desc_data(df:pd.DataFrame):
     print("\n# --- Description of Source Data --- #\n")
     print("\nFirst 5 Rows")
@@ -49,13 +52,19 @@ def show_boxplot(df: pd.DataFrame, title:str, x_var: str, y_var:str, xlabel:str,
     plt.xticks(rotation=45)
     plt.show()
 
+
 def show_countplot(df: pd.DataFrame, title:str, x_var: str, xlabel:str, ylabel:str):
     plt.figure(num=f"Countplot: {title}", figsize=(20, 10))
-    sns.countplot(x=x_var, data=df)
+    ax = sns.countplot(x=x_var, data=df)
     plt.title(title, fontsize=15)
     plt.xlabel(xlabel)
     plt.ylabel(ylabel)
-    plt.xticks(rotation=45)
+
+    #plt.xticks(rotation=45)
+    x_ticks = ax.get_xticks()
+    if len(x_ticks) > 20:
+        ax.set_xticks(x_ticks[::5])
+
     plt.show()
 
 
@@ -79,12 +88,10 @@ def show_scatterplot(df: pd.DataFrame, title:str, x_var:str, y_var: str,  xlabel
     plt.show()
 
 
-
-
-
 def show_mini_boxplot(df: pd.DataFrame, title:str, x_var: str, y_var: str):
     plt.figure(num=f"{title}", figsize=(15,7))
     sns.boxplot(x=x_var, y=y_var, data=df, palette='PuBu', hue=x_var)
+    plt.title(title)
     plt.xticks(rotation = 60)
     plt.show()
 
@@ -99,4 +106,41 @@ def plot_heatmap(df: pd.DataFrame):
     plt.figure(num="Correlation Heatmap", figsize=(15, 7))
     sns.heatmap(corr_data, annot=True, vmin=-1, vmax=1, fmt=".2f", cmap="Spectral")
     plt.title("Correlation Heatmap of Numerical Features")
+    plt.show()
+
+
+def show_pairplot(df: pd.DataFrame, columns_to_plot: list, hue_var: str):
+    # Create a clean mapping dictionary for the numeric axes
+    rename_dict = {col: col.replace('_', ' ').title() for col in columns_to_plot}
+    hue_var_str = hue_var.replace('_', ' ').title()
+    rename_dict[hue_var] = hue_var_str
+
+    # Slice the numeric columns out AND explicitly include the hue column
+    columns_with_hue = columns_to_plot + [hue_var]
+    temp_df = df[columns_with_hue].copy()
+
+    # Rename the numeric columns inside our temporary dataframe
+    temp_df = temp_df.rename(columns=rename_dict)
+
+    # Remove unneeded plot variable
+    rename_dict.pop(hue_var_str, None)
+
+    # Generate the plot
+    sns.pairplot(
+        temp_df,
+        vars=list(rename_dict.values()), # Tells Seaborn to ONLY plot the numeric metrics
+        hue=hue_var_str,           # Keeps the original column name for grouping
+        diag_kind='kde',
+        corner=True,
+        palette='muted',
+        markers=['o', 's'],
+        plot_kws={
+            'alpha': 0.6,
+            's': 35,
+            'edgecolor': 'none'
+        }
+    )
+
+    plt.suptitle('Pairwise Operational Metrics by Temporal Demand', y=1.02, fontsize=14, fontweight='bold')
+    plt.tight_layout()
     plt.show()

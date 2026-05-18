@@ -15,7 +15,7 @@ from src.eda import (show_countplot,
                      show_scatterplot,
                      show_boxplot,
                      plot_heatmap,
-                     desc_data, show_mini_boxplot, show_barplot)
+                     desc_data, show_mini_boxplot, show_barplot, show_pairplot)
 
 from src.config import RELATIVE_COLUMNS
 from src.preprocess import load_data
@@ -134,7 +134,7 @@ def run_main_pipeline():
 
     show_countplot(
         df_top_10_restaurants,
-        'Count of Orders per Restaurant',
+        'Order count per restaurant',
         'restaurant_name',
         'Restaurant Name',
         'Count'
@@ -161,7 +161,7 @@ def run_main_pipeline():
 
     show_countplot(
         df,
-        'Cost of the Order by Cuisine Type',
+        'Order costs by cuisine',
         'cuisine_type',
         'Cuisine Type',
         'Count'
@@ -196,7 +196,7 @@ def run_main_pipeline():
     """#### Cost of the order"""
     show_countplot(
         df,
-        'Customer Order Costs',
+        'Cost of customer orders',
         'cost_of_the_order',
         'Cost',
         'Count'
@@ -209,7 +209,7 @@ def run_main_pipeline():
 
     show_mini_boxplot(
         df,
-        'Cost of the Order by Cuisine Type',
+        'Order costs by cuisine',
         'cuisine_type',
         'cost_of_the_order'
     )
@@ -229,7 +229,7 @@ def run_main_pipeline():
 
     show_countplot(
         df,
-        'Count of Orders by Day of the Week',
+        'Order count by day of the week',
         'day_of_the_week',
         'Day of the Week',
         'Count'
@@ -394,9 +394,27 @@ def run_main_pipeline():
     """
 
     # Pairwise Relationships
-    sns.pairplot(df[RELATIVE_COLUMNS])
-    plt.suptitle('Pairwise Relationships', y=1.02)
-    plt.show()
+    """
+    df_pairplot = df.copy()
+    for col in RELATIVE_COLUMNS:
+        if col in df_pairplot.columns:
+            df_pairplot[col] = pd.to_numeric(df_pairplot[col], errors='coerce')
+
+
+    show_pairplot(df_pairplot.reset_index(), RELATIVE_COLUMNS, hue_var='day_of_the_week')
+    """
+
+    df_pairplot = df.copy()
+    for col in RELATIVE_COLUMNS:
+        if col in df_pairplot.columns:
+            df_pairplot[col] = pd.to_numeric(df_pairplot[col], errors='coerce')
+
+
+    show_pairplot(df_pairplot.reset_index(), RELATIVE_COLUMNS, hue_var='day_of_the_week')
+
+    #sns.pairplot(df[RELATIVE_COLUMNS], RELATIVE_COLUMNS)
+    #plt.suptitle('Pairwise Relationships', y=1.02)
+    #plt.show()
 
     # Food Preparation v delivery time
     show_scatterplot(
@@ -420,8 +438,8 @@ def run_main_pipeline():
     # Cuisine Type v Day of the week
     show_countplot(
         df,
-        'cuisine_type',
         'Cuisine Type vs Day of the Week',
+        'cuisine_type',
         'Cuisine Type',
         'Count'
     )
@@ -661,7 +679,7 @@ def run_main_pipeline():
 
     print(f'The percentage of orders that take more than an hour to get delivered is {orders_pct_longer_than_1_hr:.2f}%.')
 
-
+    # --- Question 16
     """### **Question 16:** The company wants to analyze the delivery time of the orders on weekdays and weekends. How does the mean delivery time vary during weekdays and weekends?"""
 
     # Get the mean delivery time on weekdays and print it

@@ -1,47 +1,72 @@
-# FoodHub Data Analysis
+# FoodHub Operations & Demand Analytics Pipeline
 
-## Context
-The number of restaurants in New York continues to grow, and many students and busy professionals rely on food delivery services because of hectic schedules. FoodHub is a delivery aggregator that connects customers to multiple restaurants through a single mobile app. When a customer places an order, the restaurant confirms it and the FoodHub system assigns a delivery person to pick up the order. The delivery person uses an in-app map to reach the restaurant, confirms pickup in the app once the order is handed over, then delivers the package to the customer and confirms drop-off. Customers may rate their orders in the app. FoodHub generates revenue by charging a fixed margin on each delivery order.
+## 📌 Context
+The number of restaurants in New York continues to grow rapidly. With hectic schedules, many students and busy professionals rely heavily on mobile food delivery aggregator platforms.
 
-### Objective
-FoodHub has retained historical order data in its portal and wants to analyze demand patterns across restaurants to improve customer experience and operational efficiency. As a Data Scientist on the team, your task is to analyze the supplied dataset and answer the business questions provided by the Data Science team. The analysis should identify demand trends, performance bottlenecks, and areas for operational improvement that will support better restaurant selection, delivery management, and customer satisfaction.
+**FoodHub** connects customers to multiple restaurants through a unified mobile application. When an order is placed:
+1. The restaurant confirms the order.
+2. The FoodHub system assigns a delivery courier to pick it up.
+3. The courier uses an in-app map to navigate to the restaurant, confirms pickup, and completes the drop-off at the customer's location.
+4. Customers have the option to rate their delivery experience.
 
-### Data Description
-The dataset captures individual food orders placed through the FoodHub app. Each record corresponds to a single order and includes identifiers, order metadata, and timing metrics that measure restaurant and delivery performance.
+FoodHub generates revenue primarily by charging a fixed margin on each delivery order.
 
-### Data Dictionary
-- order_id: Unique identifier for the order (string or numeric).
-- customer_id: Identifier for the customer who placed the order.
-- restaurant_name: Name of the restaurant fulfilling the order.
-- cuisine_type: Cuisine category associated with the order (e.g., Italian, Chinese).
-- cost_of_the_order: Monetary value of the order (currency).
-- day_of_the_week: Indicates whether the order was placed on a weekday (Monday–Friday) or weekend (Saturday–Sunday).
-- rating: Customer rating for the order on a 1–5 scale.
-- food_preparation_time: Time in minutes between the restaurant's order confirmation and the delivery person's pickup confirmation. This measures how long the restaurant took to prepare the order.
-- delivery_time: Time in minutes between the delivery person's pickup confirmation and the drop-off confirmation at the customer’s location. This measures the delivery duration.
+## 🎯 Business Objective
+FoodHub has retained a vast repository of historical order data. To improve customer experience and operational efficiency, this project analyzes demand patterns across restaurants, courier delivery networks, and cuisine types.
 
-### Analysis Goals (Suggested)
-- Assess demand distribution across restaurants and cuisine types (volume, revenue).
-- Compare weekday vs. weekend behavior: order volume, average order value, and ratings.
-- Identify restaurants with consistently high or low preparation times and delivery times.
-- Correlate preparation and delivery times with customer ratings to surface performance issues.
-- Propose operational recommendations (e.g., staffing, batching, peak-hour routing) to improve turnaround and satisfaction.
+As the Data Scientist on this initiative, the goal is to build an end-to-end analytical pipeline to:
+* **Identify bottlenecks** in restaurant preparation times vs. courier transit times.
+* **Optimize supply allocation** by mapping weekday vs. weekend demand spikes.
+* **Surface churn risks** by correlating performance latency with low customer ratings.
+* **Provide data-driven operational recommendations** (e.g., peak-hour batching, courier routing adjustments) to maximize corporate revenue and customer satisfaction.
 
-### Notes for Reproducible Analysis
-- Treat order_id and customer_id as unique identifiers; avoid aggregation that loses granularity unless intentionally summarizing.
-- Convert time measurements to numeric minutes and validate outliers (e.g., negative or extremely large values).
-- When computing averages, report both mean and median to account for skew.
-- Use grouped aggregations (by restaurant, cuisine_type, day_of_the_week) and visualizations to communicate findings clearly.
+---
 
+## 📊 Data Architecture & Dictionary
+The dataset captures individual, granular transactions placed through the FoodHub app. Punctuation anomalies (such as embedded apostrophes in restaurant names like `"Jack's Wife Freda"` or `"'wichcraft"`) are programmatically escaped using strict RFC 4180 double-quote encapsulation to ensure clean downstream database migrations.
 
-## Setup and Usage
+* `order_id`: Unique identifier for the order.
+* `customer_id`: Unique identifier for the customer.
+* `restaurant_name`: Name of the restaurant fulfilling the order.
+* `cuisine_type`: Cuisine category associated with the order (e.g., Italian, Chinese).
+* `cost_of_the_order`: Monetary value of the order ($ USD).
+* `day_of_the_week`: Categorical indicator of order timing (`Weekday` vs. `Weekend`).
+* `rating`: Customer satisfaction rating on a 1–5 scale.
+* `food_preparation_time`: Operational latency (minutes) between restaurant order confirmation and courier pickup.
+* `delivery_time`: Transit latency (minutes) between courier pickup and drop-off confirmation.
 
-Follow these steps to set up your local environment and run the analysis pipeline.
+## 📣Conclusions
+Conclusions:
+1. The amount of orders was realistic.
+2. There were alot of ratings missing that could hurt data analytics. We need to ensure that customers are giving proper
+ratings in a prompt manner.
+3. Preparation and delivery times were realistic and helpful.
+4. Price of food was reasonable but the Asian cuisines seem to be the most expensive.
+5. Data shows customer frequency of orders but did not show timestamps that could be useful.
+6. Shows difference between weekdays and weekends order count as people have different schedules.
+7. There are a diverse amount of cuisines.
 
-### 1. Navigate to the Project Directory
+Recommendations:
+1. FoodHub should offer better promotions to incentivize businesses to improve total delivery time
+2. FoodHub should recruit businesses of different cuisine type to encourage more app usage.
+3. FoodHub should force customers to provide a rating so that there isn't any incomplete data or if that is too extreme
+lower their customer rating if no rating is provided.
+4. Track time in seconds as opposed to minutes. Seconds is more precise and could add up over time.
+5. Show timestamp of customer orders. This will allow FoodHub to send notifications to the customer stating that they
+haven't ordered in a while and provide an opportunity to order again with a discount.
+6. Offer cuisine specific promotions and campaigns. Especially around the holidays of that particular culture.
+7. Get data on the distance between restaurant and customer location to determine the delivery_time expectations.
+
+---
+
+## 🚀 Setup & Execution
+
+Follow these steps to isolate your dependencies, configure your environment, and execute the analytical pipeline.
+
+### 1. Clone & Navigate to the Project Directory
 ```sh
-cd /Users/jason/Sites/IdeaProjects/ai-machine-learning/foodhub/
-```
+git clone <your-repository-url>
+cd foodhub
 
 ### 2. Create a Virtual Environment
 It is recommended to use a virtual environment to keep dependencies isolated.
@@ -63,7 +88,6 @@ To resolve "unresolved reference" warnings for built-ins like `print`:
 Install the required data science libraries:
 ```sh
 pip install -r requirements.txt
-pip freeze > requirements.txt
 ```
 
 ### 6. Run the Pipeline
